@@ -9,7 +9,7 @@ from types import SimpleNamespace
 
 import pytest
 
-from industriconnect_core.guard import Execution
+from industriconnect_core.guard import Guard
 from industriconnect_core.policy_file import read_policy_document
 
 
@@ -17,7 +17,7 @@ def test_policy_file_is_applied_at_construction(tmp_path, monkeypatch):
     path = tmp_path / "policy.json"
     path.write_text('{"read_only": true, "allowed_tools": []}')
     monkeypatch.setenv("RECHECK_POLICY_FILE", str(path))
-    policy = Execution.from_environment("recheck").policy
+    policy = Guard.from_environment("recheck").policy
     assert policy.read_only is True
     assert policy.allowed_tools == ()
 

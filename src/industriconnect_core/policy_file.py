@@ -2,9 +2,13 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import stat
+from decimal import Decimal
+
+from .policy import Policy
 
 MAX_POLICY_BYTES = 65536
 MAX_POLICY_NESTING = 16
@@ -17,6 +21,10 @@ def _unique_fields(pairs):
             raise ValueError("Policy file contains duplicate fields")
         result[key] = value
     return result
+
+
+def _refuse_constant(name):
+    raise ValueError(f"Policy file contains {name}, which is not a number")
 
 
 def _check_nesting(text):
@@ -41,7 +49,7 @@ def _check_nesting(text):
             depth -= 1
 
 
-def read_policy_document(filename):
+def _read_bounded(filename):
     fd = os.open(filename, os.O_RDONLY | getattr(os, "O_NONBLOCK", 0))
     with os.fdopen(fd, "rb") as stream:
         info = os.fstat(stream.fileno())
@@ -53,9 +61,28 @@ def read_policy_document(filename):
         raw = stream.read(MAX_POLICY_BYTES + 1)
     if len(raw) > MAX_POLICY_BYTES:
         raise ValueError("Policy file exceeds 64 KiB")
+    return raw
+
+
+def _parse(raw):
     text = raw.decode("utf-8")
     _check_nesting(text)
     try:
-        return json.loads(text, object_pairs_hook=_unique_fields)
+        return json.loads(
+            text,
+            object_pairs_hook=_unique_fields,
+            parse_float=Decimal,  # Limits keep the decimal the operator wrote
+            parse_constant=_refuse_constant,
+        )
     except RecursionError as exc:
         raise ValueError("Policy file contains excessive nesting") from exc
+
+
+def read_policy_document(filename):
+    return _parse(_read_bounded(filename))
+
+
+def load_policy(filename) -> Policy:
+    """The policy in a file, with the SHA-256 of the exact bytes it came from."""
+    raw = _read_bounded(filename)
+    return Policy.from_dict(_parse(raw), sha256=hashlib.sha256(raw).hexdigest())
