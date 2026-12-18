@@ -1,0 +1,37 @@
+[project]
+name = "industriconnect-core"
+dynamic = ["version"]
+description = "Policy, admission and audit shared by the IndustriConnect MCP servers."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = []
+
+[project.urls]
+Suite = "https://github.com/IndustriAgents/IndustriConnect"
+
+[dependency-groups]
+dev = ["pytest>=8", "ruff>=0.16"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[tool.hatch.version]
+path = "src/industriconnect_core/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/industriconnect_core"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+# T20: stdout is the MCP channel of every server that uses this package.
+select = ["E", "F", "W", "I", "B", "UP", "T20"]
