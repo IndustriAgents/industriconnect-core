@@ -17,7 +17,7 @@ from industriconnect_core import Policy
         {"allowed_operations": [""]},
         {"unknown": True},
         {"audit_path": ""},
-        {"version": 2},
+        {"version": 1},
     ],
 )
 def test_invalid_policy_fails_closed(value):

@@ -18,6 +18,13 @@ dev = ["pytest>=8", "ruff>=0.16"]
 requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
+# The version lives in __init__.py, so rebuild the local install when it changes.
+[tool.uv]
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/industriconnect_core/__init__.py" },
+]
+
 [tool.hatch.version]
 path = "src/industriconnect_core/__init__.py"
 
